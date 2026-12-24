@@ -10,6 +10,14 @@ jobs:
         with: {distribution: temurin, java-version: '17'}
       - uses: gradle/actions/setup-gradle@v3
         with: {gradle-version: '8.7'}
+      - name: Fix repositories
+        run: |
+          cat > settings.gradle <<'EOF'
+          pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }
+          dependencyResolutionManagement { repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS); repositories { google(); mavenCentral() } }
+          rootProject.name = "CassieGuard"
+          include ':app'
+          EOF
       - run: gradle assembleDebug
       - uses: actions/upload-artifact@v4
         with: {name: CassieGuard-APK, path: app/build/outputs/apk/debug/app-debug.apk}
