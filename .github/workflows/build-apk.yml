@@ -24,10 +24,7 @@ jobs:
             id 'org.jetbrains.kotlin.android' version '1.9.24' apply false
           }
           EOF
-          NS=$(grep -o 'package="[^"]*"' app/src/main/AndroidManifest.xml | head -1 | cut -d'"' -f2)
-          [ -z "$NS" ] && NS=$(grep -rh '^package ' app/src/main/java --include=*.java --include=*.kt | head -1 | sed 's/package //;s/;//' | tr -d ' \r')
-          [ -z "$NS" ] && NS=com.cassieguard.app
-          echo "Namespace: $NS"
+          NS=com.danzy.cassieguard
           sed -i 's/ package="[^"]*"//' app/src/main/AndroidManifest.xml
           cat > app/build.gradle <<EOF
           plugins {
@@ -57,7 +54,6 @@ jobs:
             implementation 'androidx.core:core-ktx:1.13.1'
           }
           EOF
-          cat app/build.gradle
-      - run: gradle assembleDebug --stacktrace
+      - run: gradle assembleDebug
       - uses: actions/upload-artifact@v4
         with: {name: CassieGuard-APK, path: app/build/outputs/apk/debug/app-debug.apk}
